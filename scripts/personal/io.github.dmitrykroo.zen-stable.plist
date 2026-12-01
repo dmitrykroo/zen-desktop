@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>io.github.dmitrykroo.zen-stable</string>
+  <key>ProgramArguments</key><array>
+    <string>/bin/bash</string><string>/Users/dkroo/Library/Application Support/ZenPersonal/check-release</string>
+  </array>
+  <key>RunAtLoad</key><true/>
+  <key>StartInterval</key><integer>14400</integer>
+  <key>StandardErrorPath</key><string>/Users/dkroo/Library/Logs/zen-stable-update.log</string>
+</dict></plist>

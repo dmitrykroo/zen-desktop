@@ -1,0 +1,22 @@
+#!/bin/bash
+set -euo pipefail
+export PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin
+REPO=dmitrykroo/zen-desktop
+upstream=zen-browser/desktop
+tag=$(gh api "repos/$upstream/releases/latest" --jq 'select(.draft == false and .prerelease == false) | .tag_name')
+[[ "$tag" =~ ^[0-9]+(\.[0-9]+)*b?$ ]]
+sha=$(gh api "repos/$upstream/commits/$tag" --jq .sha)
+ahead=$(gh api "repos/$REPO/compare/personal...$sha" --jq .ahead_by)
+if [[ "$ahead" == 0 ]]; then exit 0; fi
+branch="update/zen-$tag"
+prs=$(gh pr list -R "$REPO" --head "$branch" --base personal --state all --json number,state)
+pr=$(jq -r '.[] | select(.state=="OPEN") | .number' <<< "$prs")
+if [[ -z "$pr" ]]; then
+  if [[ "$prs" != '[]' ]]; then exit 0; fi
+  if ! gh api "repos/$REPO/git/ref/heads/$branch" --silent; then
+    gh api -X POST "repos/$REPO/git/refs" -f ref="refs/heads/$branch" -f sha="$sha" --silent
+  fi
+  test "$(gh api "repos/$REPO/git/ref/heads/$branch" --jq .object.sha)" = "$sha"
+  url=$(gh pr create -R "$REPO" --base personal --head "$branch" --title "Update Zen to $tag" --body "Upstream release: https://github.com/$upstream/releases/tag/$tag")
+  pr=${url##*/}
+fi
