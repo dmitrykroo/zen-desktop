@@ -1,0 +1,41 @@
+name: Check Zen for Apple Silicon
+on:
+  pull_request:
+    branches: [personal]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mac-arm64-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    name: macOS ARM64
+    runs-on: macos-26
+    timeout-minutes: 350
+    permissions: {contents: read}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Compile Zen and verify the application binary
+        env:
+          SURFER_COMPAT: aarch64
+          SURFER_PLATFORM: darwin
+          MOZBUILD_STATE_PATH: ${{ runner.temp }}/mozbuild
+        run: |
+          set -eu
+          test "$(uname -m)" = arm64
+          git config --global user.name zen-build
+          git config --global user.email zen-build@users.noreply.github.com
+          npm ci
+          npm run download
+          npm run import
+          (cd engine && ./mach --no-interactive bootstrap --application-choice browser --exclude macos-sdk)
+          npm run build
+          binary=$(find engine -path '*/dist/*.app/Contents/MacOS/zen' -type f -print -quit)
+          test -x "$binary"
+          lipo -verify_arch arm64 "$binary"
