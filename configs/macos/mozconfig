@@ -2,6 +2,10 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
+# Keep the personal installation and its profile independent of upstream Zen.
+export MOZ_APP_REMOTINGNAME=zen-personal
+ac_add_options --disable-updater
+
 unset MOZ_STDCXX_COMPAT
 
 ac_add_options --disable-dmd
