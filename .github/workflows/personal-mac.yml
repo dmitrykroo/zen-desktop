@@ -76,3 +76,21 @@ jobs:
           if (magic, cpu, kind) != (0xfeedfacf, 0x0100000c, 2):
               raise SystemExit("Expected a 64-bit ARM Mach-O executable")
           PYTHON
+      - name: Package the macOS ARM64 application
+        env:
+          SURFER_COMPAT: aarch64
+          SURFER_PLATFORM: darwin
+          ZEN_CROSS_COMPILING: '1'
+          ZEN_GA_DISABLE_PGO: '1'
+          ZEN_DISABLE_LTO: '1'
+          ZEN_RELEASE: '1'
+          ZEN_RELEASE_BRANCH: release
+        run: |
+          cd engine
+          ./mach package
+          cp obj-aarch64-apple-darwin/dist/*.dmg "$RUNNER_TEMP/ZenPersonal-arm64.dmg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ZenPersonal-macOS-arm64
+          path: ${{ runner.temp }}/ZenPersonal-arm64.dmg
+          if-no-files-found: error
