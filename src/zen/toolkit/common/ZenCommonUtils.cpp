@@ -76,12 +76,6 @@ ZenCommonUtils::ReturnToPreviousApplication() {
 }
 
 NS_IMETHODIMP
-ZenCommonUtils::KeepWindowsBehindPreviousApplication() {
-  KeepWindowsBehindPreviousApplicationInternal();
-  return NS_OK;
-}
-
-NS_IMETHODIMP
 ZenCommonUtils::IsActiveSpaceFullScreen(bool* aResult) {
   *aResult = IsActiveSpaceFullScreenInternal();
   return NS_OK;
@@ -92,6 +86,14 @@ ZenCommonUtils::GetPointerPosition(int32_t* aX, int32_t* aY, bool* aResult) {
   *aX = 0;
   *aY = 0;
   *aResult = GetPointerPositionInternal(aX, aY);
+  return NS_OK;
+}
+
+NS_IMETHODIMP
+ZenCommonUtils::GetDesktopBackgroundPath(nsAString& aPath) {
+  if (!GetDesktopBackgroundPathInternal(aPath)) {
+    aPath.Truncate();
+  }
   return NS_OK;
 }
 
